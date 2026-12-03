@@ -1,6 +1,7 @@
 """Bounded local X11 capture. No network, audio, shell, or automatic upload."""
 import fcntl,json,math,os,re,shutil,subprocess,tempfile
 from pathlib import Path
+from gdo.base.process_label import labeled_command
 BUDGET=250*1024*1024
 class CaptureError(RuntimeError): pass
 
@@ -9,9 +10,9 @@ def duration_seconds(value=5):
         raise CaptureError('Dauer muss eine ganze Zahl von 1 bis 15 Sekunden sein.')
     return value
 
-def run(args,timeout):
+def run(args,timeout,label=('dog-snap-helper','snapvid-helper')):
     try:
-        return subprocess.run(args,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
+        return subprocess.run(labeled_command(args,*label),stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE,timeout=timeout,check=True).stdout
     except (OSError,subprocess.SubprocessError) as exc:
         raise CaptureError('Aufnahme/Konvertierung fehlgeschlagen; Host und Werkzeuge prüfen.') from exc
@@ -19,7 +20,7 @@ def run(args,timeout):
 def screen(display):
     if not re.fullmatch(r':\d+(?:\.\d+)?',display):
         raise CaptureError('Nur eine lokale X11-Anzeige ist erlaubt.')
-    raw=run(['xdpyinfo','-display',display],5).decode(errors='replace')
+    raw=run(['xdpyinfo','-display',display],5,('dog-snap-x11','snapvid-display-probe')).decode(errors='replace')
     match=re.search(r'dimensions:\s+(\d+)x(\d+)\s+pixels',raw)
     if not match:raise CaptureError('X11-Bildschirmgröße nicht ermittelt.')
     w,h=map(int,match.groups())
@@ -28,7 +29,8 @@ def screen(display):
 
 def probe(path):
     try:
-        info=json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(path)],5))
+        info=json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(path)],5,
+                            ('dog-snap-probe','snapvid-output-probe')))
         streams=[s for s in info['streams'] if s.get('codec_type')=='video']
         seconds=float(info['format']['duration'])
         frames=int(streams[0].get('nb_frames','0'))
@@ -43,10 +45,11 @@ def _record(directory,duration,input_args):
     run(['ffmpeg','-nostdin','-y','-v','error',*input_args,'-t',str(duration),'-an',
          '-vf',"scale=w='trunc(min(1280,iw)/2)*2':h=-2:force_divisible_by=2",'-r','10',
          '-c:v','libx264','-threads','2','-preset','veryfast','-crf','25','-pix_fmt','yuv420p',
-         '-fs',str(64*1024*1024),'-movflags','+faststart',str(video)],duration+20)
+         '-fs',str(64*1024*1024),'-movflags','+faststart',str(video)],duration+20,('dog-snap-record','snapvid-screen-recording'))
     run(['ffmpeg','-nostdin','-y','-v','error','-i',str(video),'-t',str(duration),
          '-filter_complex',"fps=8,scale=w='min(800,iw)':h=-1,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer",
-         '-filter_complex_threads','1','-threads','2','-loop','0','-fs',str(64*1024*1024),str(gif)],30)
+         '-filter_complex_threads','1','-threads','2','-loop','0','-fs',str(64*1024*1024),str(gif)],30,
+         ('dog-snap-gif','snapvid-gif-conversion'))
     for file in [video,gif]:
         file.chmod(0o600)
         actual=probe(file)
