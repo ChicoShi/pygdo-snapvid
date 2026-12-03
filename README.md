@@ -4,7 +4,7 @@ Kurze Bildschirmaufnahmen für assistierte Arbeit: `$snapvid [duration]` erzeugt
 ## For Humans
 ### Methods
 - `snapvid`: Linux/X11-Bildschirm aufnehmen, MP4 und GIF lokal zurückmelden. Nur `staff`, Modulfreigabe `snapvid_enabled=1` erforderlich (Standard aus). Berechtigung ersetzt nicht die Freigabe des Bildschirmbesitzers. Sichtbare private Fenster werden mit aufgenommen.
-- Konfiguration: `snapvid_display` leer verwendet lokales DISPLAY; `snapvid_output` leer verwendet `~/.local/share/pygdo-snapvid`. Verzeichnis gehört dem Dienstbenutzer,0700; Dateien0600. Host/Dienst muss X11-Zugriff besitzen.
+- Konfiguration: `snapvid_display` leer verwendet lokales DISPLAY; `snapvid_output` leer verwendet bei aktivem Video-Modul `<video_temp_folder>/video/snapvid/`, sonst `~/.local/share/pygdo-snapvid`. Verzeichnis gehört dem Dienstbenutzer,0700; Dateien0600. Host/Dienst muss X11-Zugriff besitzen.
 - Voraussetzungen: Python3.11+,ffmpeg mit x11grab/libx264/GIF,xdpyinfo. Wayland/nativeWindows/macOS derzeit nicht unterstützt.
 - Maximale Bildschirmgröße3840x2160,10fps; Ausgabe maximal1280pxBreite,geradeAbmessungen; GIF8fps/max800px. Kein Netzwerkziel,keine frei wählbaren FFmpeg-Optionen.
 - Eine Aufnahme gleichzeitig;250MiB-Verzeichnisbudget,256MiB freiePlatte erforderlich. Kein automatisches Löschen vorhandener Videos; bei ausgeschöpftem Budget Aufnahme ablehnen.
