@@ -20,6 +20,7 @@ config=Config()
 module_patch=patch.object(snapvid,"gdo_module",return_value=config);module_patch.start()
 r=asyncio.run(cmd.gdo_execute());assert 'deaktiviert' in r.get_val()
 config.enabled=True
-with patch.object(snapvid,'param_value',return_value=5),patch('gdo.snapvid.method.snapvid.capture',return_value={'duration':5,'video':'/test/a.mp4','gif':'/test/a.gif'}) as recording:
+with patch('gdo.snapvid.method.snapvid.ModuleLoader.instance') as loader,patch.object(snapvid,'param_value',return_value=5),patch('gdo.snapvid.method.snapvid.capture',return_value={'duration':5,'video':'/test/a.mp4','gif':'/test/a.gif'}) as recording:
+ loader.return_value.get_module.return_value=None
  r=asyncio.run(cmd.gdo_execute());assert 'Nicht versendet' in r.get_val();recording.assert_called_once_with(5,None,None)
 print('PyGDO import/trigger/staff/default/disabled and enabled async adapter passed (capture mocked)')

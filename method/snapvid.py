@@ -6,9 +6,10 @@ from gdo.core.GDT_String import GDT_String
 from gdo.snapvid.capture import capture, CaptureError
 
 def capture_with_config(duration, output, display):
-    video = ModuleLoader.instance().get_module('video')
-    if not output and video and video.is_enabled():
-        output = video.temp_media_dir('video') / 'snapvid'
+    if not output:
+        video = ModuleLoader.instance().get_module('video')
+        if video and video.is_enabled():
+            output = video.temp_media_dir('video') / 'snapvid'
     return capture(duration, output, display)
 
 class snapvid(Method):

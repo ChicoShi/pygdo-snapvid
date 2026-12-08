@@ -1,0 +1,1 @@
+[2026-12-08T09:02:26+01:00] Prozesslabels und Videoordner geprüft; expliziten Ausgabepfad unabhängig vom Video-Modul gehalten. method/snapvid.py, tests/framework.py, tests/test_output_config.py. 12 Unit-Tests, isolierter Framework-Adapter und synthetischer MP4/GIF-Test bestanden. Nächster Schritt: Simion – geprüften Stand direkt integrieren.
